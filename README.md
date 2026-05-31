@@ -152,6 +152,15 @@ go test ./...
 go test -bench=. ./...
 ```
 
+也可以使用：
+
+```bash
+make check
+make bench
+```
+
+内置规则说明见 [docs/rules.md](docs/rules.md)。
+
 ## 版本规划
 
 - `v0.1.x`：稳定字符串、JSON、map、struct 和 `slog` Handler
