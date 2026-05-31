@@ -28,3 +28,19 @@ func TestSlogHandler(t *testing.T) {
 		t.Fatalf("expected phone to be partially redacted, got %s", got)
 	}
 }
+
+func TestSlogHandlerWithAttrs(t *testing.T) {
+	var buf bytes.Buffer
+	logger := slog.New(NewHandler(slog.NewTextHandler(&buf, nil))).With(
+		"authorization", "Bearer abcdefghijklmnopqrstuvwxyz",
+	)
+
+	logger.Info("request accepted", "email", "alice@example.com")
+
+	got := buf.String()
+	for _, leaked := range []string{"abcdefghijklmnopqrstuvwxyz", "alice@example.com"} {
+		if strings.Contains(got, leaked) {
+			t.Fatalf("expected %q to be redacted from %s", leaked, got)
+		}
+	}
+}

@@ -87,6 +87,19 @@ func TestJSON(t *testing.T) {
 	}
 }
 
+func TestJSONString(t *testing.T) {
+	got, err := New().JSONString(`{"phone":"13800138000","password":"secret"}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(got, "13800138000") || strings.Contains(got, "secret") {
+		t.Fatalf("expected JSON string to be redacted, got %s", got)
+	}
+	if !strings.Contains(got, "138****8000") {
+		t.Fatalf("expected phone to be partially redacted, got %s", got)
+	}
+}
+
 func TestCustomRule(t *testing.T) {
 	m := New(WithRule(Rule{
 		Name:    "order",
@@ -99,6 +112,20 @@ func TestCustomRule(t *testing.T) {
 	got := m.String("order=ORD-123456")
 	if got != "order=ORD-****" {
 		t.Fatalf("unexpected custom rule result: %q", got)
+	}
+}
+
+func TestCustomSensitiveKey(t *testing.T) {
+	got := New(WithSensitiveKeys("session_id")).Map(map[string]any{
+		"session_id": "abc",
+		"user":       "alice",
+	})
+
+	if got["session_id"] != defaultMask {
+		t.Fatalf("expected custom sensitive key to be redacted, got %#v", got["session_id"])
+	}
+	if got["user"] != "alice" {
+		t.Fatalf("expected normal key to stay visible, got %#v", got["user"])
 	}
 }
 
