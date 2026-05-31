@@ -37,6 +37,12 @@ func main() {
 }
 ```
 
+更多示例：
+
+- [examples/basic](examples/basic)
+- [examples/json](examples/json)
+- [examples/custom_rule](examples/custom_rule)
+
 ## 配合 log/slog
 
 ```go
